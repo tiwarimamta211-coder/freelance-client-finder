@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Freelance Client Finder — IncomeAIHub</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0a0b0f;
+    --surface: #12141a;
+    --card: #181b24;
+    --border: #23273a;
+    --gold: #f5c842;
+    --gold-dim: #b89a1e;
+    --emerald: #2ecc71;
+    --violet: #8b5cf6;
+    --rose: #f43f5e;
+    --sky: #38bdf8;
+    --text: #e8eaf0;
+    --muted: #7a82a0;
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: rgba(10,11,15,0.95);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    position: sticky; top: 0; z-index: 100;
+    backdrop-filter: blur(12px);
+  }
+  .header-inner {
+    max-width: 1300px; margin: auto;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 62px; gap: 16px;
+  }
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 1.2rem;
+    color: var(--gold); letter-spacing: -0.02em;
+    text-decoration: none; white-space: nowrap;
+  }
+  .logo span { color: var(--text); font-weight: 400; }
+  .header-actions { display: flex; gap: 10px; align-items: center; }
+  .btn-sm {
+    padding: 7px 16px; border-radius: 7px; font-size: 0.82rem;
+    font-family: 'DM Sans', sans-serif; font-weight: 500;
+    cursor: pointer; border: none; transition: all 0.2s;
+  }
+  .btn-outline { background: transparent; color: var(--gold); border: 1px solid var(--gold-dim); }
+  .btn-outline:hover { background: var(--gold); color: #000; }
+  .btn-primary { background: var(--gold); color: #000; }
+  .btn-primary:hover { background: #ffd84d; }
+
+  /* ── AD SLOT ── */
+  .ad-slot {
+    background: linear-gradient(90deg, #12141a, #1a1d28, #12141a);
+    border: 1px dashed #2a2e3e; border-radius: var(--radius-sm);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--muted); font-size: 0.74rem; font-family: 'DM Mono', monospace;
+    letter-spacing: 0.06em;
+  }
+  .ad-top { height: 72px; margin: 16px 24px; }
+  .ad-side { min-height: 200px; }
+
+  /* ── LAYOUT ── */
+  .app-wrap {
+    max-width: 1300px; margin: 0 auto;
+    padding: 0 20px 60px;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    text-align: center; padding: 44px 20px 36px;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(245,200,66,0.1); border: 1px solid rgba(245,200,66,0.25);
+    border-radius: 100px; padding: 5px 14px; font-size: 0.78rem;
+    color: var(--gold); margin-bottom: 16px; font-weight: 500;
+  }
+  .hero h1 {
+    font-family: 'Syne', sans-serif; font-size: clamp(1.8rem, 5vw, 3rem);
+    font-weight: 800; line-height: 1.15; letter-spacing: -0.03em;
+    margin-bottom: 12px;
+  }
+  .hero h1 em { color: var(--gold); font-style: normal; }
+  .hero p { color: var(--muted); max-width: 520px; margin: 0 auto 28px; font-size: 0.95rem; }
+
+  /* ── STATS BAR ── */
+  .stats-bar {
+    display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-bottom: 32px;
+  }
+  .stat-chip {
+    background: var(--card); border: 1px solid var(--border); border-radius: 100px;
+    padding: 6px 16px; font-size: 0.82rem; display: flex; align-items: center; gap: 8px;
+  }
+  .stat-chip .num { color: var(--gold); font-weight: 700; font-family: 'DM Mono', monospace; }
+
+  /* ── MAIN GRID ── */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 300px 1fr 240px;
+    gap: 20px; align-items: start;
+  }
+  @media(max-width:1100px){ .main-grid { grid-template-columns: 260px 1fr; } .sidebar-right { display: none; } }
+  @media(max-width:720px){ .main-grid { grid-template-columns: 1fr; } .sidebar-left { order: -1; } }
+
+  /* ── PANEL ── */
+  .panel {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px;
+  }
+  .panel-title {
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.9rem;
+    letter-spacing: 0.02em; color: var(--gold); margin-bottom: 14px;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  /* ── FILTERS ── */
+  .filter-group { margin-bottom: 16px; }
+  .filter-label { font-size: 0.78rem; color: var(--muted); font-weight: 500; margin-bottom: 7px; display: block; }
+  .filter-input {
+    width: 100%; background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 8px 12px;
+    color: var(--text); font-size: 0.85rem; font-family: 'DM Sans', sans-serif;
+    outline: none; transition: border-color 0.2s;
+  }
+  .filter-input:focus { border-color: var(--gold); }
+  .filter-select { appearance: none; cursor: pointer; }
+
+  .tag-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag {
+    padding: 4px 11px; border-radius: 100px; font-size: 0.75rem; cursor: pointer;
+    border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+    transition: all 0.18s; font-weight: 500;
+  }
+  .tag.active { background: var(--gold); color: #000; border-color: var(--gold); }
+  .tag:hover:not(.active) { border-color: var(--gold-dim); color: var(--text); }
+
+  .range-wrap { display: flex; gap: 6px; }
+  .range-wrap .filter-input { flex: 1; }
+
+  .btn-filter {
+    width: 100%; margin-top: 14px; padding: 10px;
+    background: var(--gold); color: #000; border: none; border-radius: var(--radius-sm);
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.88rem;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .btn-filter:hover { background: #ffd84d; }
+  .btn-reset {
+    width: 100%; margin-top: 8px; padding: 8px;
+    background: transparent; color: var(--muted); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); font-size: 0.82rem; cursor: pointer; transition: all 0.2s;
+  }
+  .btn-reset:hover { color: var(--text); border-color: var(--muted); }
+
+  /* ── SEARCH BAR ── */
+  .search-bar {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px 18px; margin-bottom: 14px;
+    display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
+  }
+  .search-input-wrap {
+    flex: 1; min-width: 200px; position: relative;
+  }
+  .search-input-wrap svg {
+    position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
+    color: var(--muted); pointer-events: none;
+  }
+  .search-input {
+    width: 100%; background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 9px 12px 9px 36px;
+    color: var(--text); font-size: 0.88rem; font-family: 'DM Sans', sans-serif;
+    outline: none; transition: border-color 0.2s;
+  }
+  .search-input:focus { border-color: var(--gold); }
+  .sort-select {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 9px 12px;
+    color: var(--text); font-size: 0.85rem; outline: none;
+    cursor: pointer; min-width: 160px;
+  }
+  .results-meta { color: var(--muted); font-size: 0.8rem; display: flex; align-items: center; gap: 6px; }
+  .results-meta strong { color: var(--emerald); font-family: 'DM Mono', monospace; }
+
+  /* ── CLIENT CARD ── */
+  .client-list { display: flex; flex-direction: column; gap: 14px; }
+
+  .client-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px 20px;
+    transition: all 0.22s; cursor: pointer; position: relative; overflow: hidden;
+  }
+  .client-card::before {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+    background: var(--border); transition: background 0.2s;
+  }
+  .client-card:hover { border-color: var(--gold-dim); transform: translateY(-1px); box-shadow: 0 6px 24px rgba(0,0,0,0.3); }
+  .client-card:hover::before { background: var(--gold); }
+  .client-card.saved::before { background: var(--emerald); }
+
+  .card-header { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 10px; }
+  .client-avatar {
+    width: 46px; height: 46px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+  .card-title-wrap { flex: 1; min-width: 0; }
+  .client-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem; margin-bottom: 2px; }
+  .client-company { color: var(--muted); font-size: 0.82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card-badges { display: flex; gap: 6px; flex-wrap: wrap; }
+  .badge {
+    padding: 3px 10px; border-radius: 100px; font-size: 0.72rem; font-weight: 600;
+  }
+  .badge-hot { background: rgba(244,63,94,0.15); color: var(--rose); border: 1px solid rgba(244,63,94,0.25); }
+  .badge-new { background: rgba(46,204,113,0.12); color: var(--emerald); border: 1px solid rgba(46,204,113,0.25); }
+  .badge-remote { background: rgba(56,189,248,0.12); color: var(--sky); border: 1px solid rgba(56,189,248,0.25); }
+  .badge-premium { background: rgba(245,200,66,0.12); color: var(--gold); border: 1px solid rgba(245,200,66,0.3); }
+
+  .card-desc { font-size: 0.85rem; color: var(--muted); margin-bottom: 12px; line-height: 1.55; }
+  .card-skills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .skill-tag {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 5px;
+    padding: 3px 9px; font-size: 0.74rem; color: var(--muted); font-family: 'DM Mono', monospace;
+  }
+  .card-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  .card-meta { display: flex; gap: 14px; flex-wrap: wrap; }
+  .meta-item { font-size: 0.79rem; color: var(--muted); display: flex; align-items: center; gap: 4px; }
+  .meta-item .val { color: var(--text); font-weight: 500; }
+  .budget-val { color: var(--emerald); font-family: 'DM Mono', monospace; font-weight: 600; font-size: 0.9rem; }
+  .card-actions { display: flex; gap: 8px; }
+  .btn-action {
+    padding: 7px 14px; border-radius: 7px; font-size: 0.79rem; font-weight: 600;
+    cursor: pointer; border: none; transition: all 0.18s; font-family: 'DM Sans', sans-serif;
+  }
+  .btn-contact { background: var(--gold); color: #000; }
+  .btn-contact:hover { background: #ffd84d; }
+  .btn-save { background: var(--surface); border: 1px solid var(--border); color: var(--muted); }
+  .btn-save:hover { color: var(--emerald); border-color: var(--emerald); }
+  .btn-save.saved-btn { color: var(--emerald); border-color: var(--emerald); background: rgba(46,204,113,0.08); }
+  .match-score {
+    position: absolute; top: 14px; right: 14px;
+    font-size: 0.72rem; font-family: 'DM Mono', monospace; font-weight: 500;
+    color: var(--muted);
+  }
+  .match-score .pct { color: var(--violet); font-weight: 700; font-size: 0.85rem; }
+
+  /* ── PAGINATION ── */
+  .pagination { display: flex; justify-content: center; gap: 8px; margin-top: 20px; flex-wrap: wrap; }
+  .page-btn {
+    width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center;
+    font-size: 0.85rem; cursor: pointer; border: 1px solid var(--border);
+    background: var(--card); color: var(--muted); transition: all 0.18s;
+  }
+  .page-btn.active { background: var(--gold); color: #000; border-color: var(--gold); font-weight: 700; }
+  .page-btn:hover:not(.active) { border-color: var(--gold-dim); color: var(--text); }
+
+  /* ── RIGHT SIDEBAR ── */
+  .sidebar-right { display: flex; flex-direction: column; gap: 14px; }
+  .mini-stat { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .mini-stat:last-child { border-bottom: none; padding-bottom: 0; }
+  .mini-stat-label { font-size: 0.8rem; color: var(--muted); }
+  .mini-stat-val { font-family: 'DM Mono', monospace; font-size: 0.9rem; font-weight: 600; }
+
+  .trending-skill { display: flex; align-items: center; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--border); }
+  .trending-skill:last-child { border-bottom: none; }
+  .trend-name { font-size: 0.82rem; font-weight: 500; }
+  .trend-bar-wrap { flex: 1; margin: 0 10px; height: 4px; background: var(--border); border-radius: 100px; overflow: hidden; }
+  .trend-bar { height: 100%; background: var(--gold); border-radius: 100px; }
+  .trend-pct { font-size: 0.75rem; font-family: 'DM Mono', monospace; color: var(--muted); }
+
+  /* ── MODAL ── */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 1000;
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+    opacity: 0; pointer-events: none; transition: opacity 0.22s;
+  }
+  .modal-backdrop.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto;
+    transform: translateY(20px); transition: transform 0.22s;
+  }
+  .modal-backdrop.open .modal { transform: translateY(0); }
+  .modal-header {
+    padding: 20px 22px 16px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .modal-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.1rem; }
+  .modal-close { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 1.3rem; line-height: 1; padding: 4px; }
+  .modal-close:hover { color: var(--text); }
+  .modal-body { padding: 20px 22px; }
+
+  .detail-section { margin-bottom: 18px; }
+  .detail-label { font-size: 0.75rem; color: var(--muted); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 8px; }
+  .detail-value { font-size: 0.9rem; }
+
+  .contact-form { display: flex; flex-direction: column; gap: 12px; }
+  .form-input {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: 10px 12px; color: var(--text); font-size: 0.87rem;
+    font-family: 'DM Sans', sans-serif; outline: none; width: 100%;
+    transition: border-color 0.2s;
+  }
+  .form-input:focus { border-color: var(--gold); }
+  textarea.form-input { resize: vertical; min-height: 100px; }
+  .btn-send {
+    padding: 11px; background: var(--gold); color: #000; border: none;
+    border-radius: var(--radius-sm); font-family: 'Syne', sans-serif; font-weight: 700;
+    font-size: 0.9rem; cursor: pointer; transition: all 0.2s;
+  }
+  .btn-send:hover { background: #ffd84d; }
+
+  /* ── TABS ── */
+  .tab-bar { display: flex; gap: 4px; margin-bottom: 16px; background: var(--surface); border-radius: var(--radius-sm); padding: 4px; }
+  .tab-btn {
+    flex: 1; padding: 8px; border: none; border-radius: 6px; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; font-size: 0.82rem; font-weight: 500;
+    background: transparent; color: var(--muted); transition: all 0.18s;
+  }
+  .tab-btn.active { background: var(--card); color: var(--text); font-weight: 600; }
+
+  /* ── SAVED VIEW ── */
+  .empty-state {
+    text-align: center; padding: 40px 20px; color: var(--muted);
+  }
+  .empty-state .icon { font-size: 2.5rem; margin-bottom: 12px; }
+  .empty-state p { font-size: 0.88rem; }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed; bottom: 24px; right: 24px; z-index: 2000;
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: 12px 18px; font-size: 0.85rem; display: flex; align-items: center; gap: 10px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.4); transform: translateY(80px);
+    transition: transform 0.28s cubic-bezier(.22,1,.36,1); max-width: 320px;
+  }
+  .toast.show { transform: translateY(0); }
+  .toast-icon { font-size: 1.1rem; }
+
+  /* ── PROFILE SCORE ── */
+  .profile-score-wrap {
+    background: linear-gradient(135deg, rgba(245,200,66,0.08), rgba(139,92,246,0.06));
+    border: 1px solid rgba(245,200,66,0.2); border-radius: var(--radius); padding: 16px;
+    margin-bottom: 14px;
+  }
+  .score-circle-wrap { display: flex; justify-content: center; margin: 8px 0 12px; }
+  .score-circle {
+    width: 80px; height: 80px; border-radius: 50%;
+    border: 3px solid var(--gold); display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    background: rgba(245,200,66,0.06);
+  }
+  .score-num { font-family: 'DM Mono', monospace; font-size: 1.4rem; font-weight: 700; color: var(--gold); line-height: 1; }
+  .score-label { font-size: 0.62rem; color: var(--muted); }
+  .score-items { display: flex; flex-direction: column; gap: 8px; }
+  .score-item { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: var(--muted); }
+  .score-item svg { flex-shrink: 0; }
+  .score-item.done { color: var(--emerald); }
+  .score-item.warn { color: var(--gold); }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--surface); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 100px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+  /* ── RESPONSIVE ── */
+  @media(max-width:600px) {
+    .card-footer { flex-direction: column; align-items: flex-start; }
+    .card-actions { width: 100%; }
+    .btn-action { flex: 1; text-align: center; }
+    .search-bar { padding: 10px; }
+    .hero h1 { font-size: 1.6rem; }
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeInUp { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+  .client-card { animation: fadeInUp 0.3s ease both; }
+
+  .shimmer {
+    background: linear-gradient(90deg, var(--card) 25%, var(--surface) 50%, var(--card) 75%);
+    background-size: 400% 100%; animation: shimmer 1.4s infinite;
+    border-radius: 6px;
+  }
+  @keyframes shimmer { 0%{background-position:100% 0} 100%{background-position:-100% 0} }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="header-inner">
+    <a class="logo" href="#">IncomeAI<span>Hub</span></a>
+    <div class="header-actions">
+      <button class="btn-sm btn-outline" onclick="openTab('saved')">⭐ Saved (<span id="saved-count">0</span>)</button>
+      <button class="btn-sm btn-primary" onclick="showProfileTip()">My Profile</button>
+    </div>
+  </div>
+</header>
+
+<!-- TOP AD -->
+<div class="ad-top ad-slot">[ Google AdSense — 728×90 Leaderboard — IncomeAIHub ]</div>
+
+<div class="app-wrap">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-badge">🎯 AI-Powered Client Discovery</div>
+    <h1>Find <em>High-Paying Clients</em><br>for Your Freelance Business</h1>
+    <p>Smart filters, match scores & direct outreach — built for Indian freelancers targeting global clients.</p>
+    <div class="stats-bar">
+      <div class="stat-chip"><span class="num" id="total-count">0</span> Active Leads</div>
+      <div class="stat-chip"><span class="num">₹2.4L+</span> Avg Monthly Earning</div>
+      <div class="stat-chip"><span class="num">48h</span> Avg Response Time</div>
+      <div class="stat-chip"><span class="num">94%</span> Client Satisfaction</div>
+    </div>
+  </div>
+
+  <!-- MAIN GRID -->
+  <div class="main-grid">
+
+    <!-- LEFT SIDEBAR — FILTERS -->
+    <aside class="sidebar-left">
+
+      <!-- Profile Score -->
+      <div class="profile-score-wrap">
+        <div class="panel-title" style="margin-bottom:4px;">📊 Profile Score</div>
+        <div class="score-circle-wrap">
+          <div class="score-circle">
+            <span class="score-num">72</span>
+            <span class="score-label">/ 100</span>
+          </div>
+        </div>
+        <div class="score-items">
+          <div class="score-item done">✅ Skills added (8)</div>
+          <div class="score-item done">✅ Bio written</div>
+          <div class="score-item warn">⚠️ Portfolio missing</div>
+          <div class="score-item warn">⚠️ Rate not set</div>
+          <div class="score-item" style="color:var(--rose)">❌ Testimonials (0)</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">🔍 Filters</div>
+
+        <div class="filter-group">
+          <label class="filter-label">Category</label>
+          <select class="filter-input filter-select" id="filter-category" onchange="applyFilters()">
+            <option value="">All Categories</option>
+            <option>Web Development</option>
+            <option>Mobile App</option>
+            <option>UI/UX Design</option>
+            <option>Digital Marketing</option>
+            <option>Content Writing</option>
+            <option>Data Science / AI</option>
+            <option>GST & Accounting</option>
+            <option>Video Editing</option>
+            <option>SEO</option>
+            <option>Shopify / eCommerce</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label">Client Location</label>
+          <select class="filter-input filter-select" id="filter-location" onchange="applyFilters()">
+            <option value="">Worldwide</option>
+            <option>India</option>
+            <option>USA</option>
+            <option>UK</option>
+            <option>Canada</option>
+            <option>Australia</option>
+            <option>UAE</option>
+            <option>Singapore</option>
+            <option>Europe</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label">Budget Range (₹ / $)</label>
+          <div class="range-wrap">
+            <input class="filter-input" type="number" id="filter-min" placeholder="Min" oninput="applyFilters()">
+            <input class="filter-input" type="number" id="filter-max" placeholder="Max" oninput="applyFilters()">
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label">Project Type</label>
+          <div class="tag-grid" id="type-tags">
+            <span class="tag active" data-val="">All</span>
+            <span class="tag" data-val="Fixed">Fixed</span>
+            <span class="tag" data-val="Hourly">Hourly</span>
+            <span class="tag" data-val="Monthly">Monthly</span>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label">Experience Level Needed</label>
+          <div class="tag-grid" id="exp-tags">
+            <span class="tag active" data-val="">Any</span>
+            <span class="tag" data-val="Entry">Entry</span>
+            <span class="tag" data-val="Mid">Mid</span>
+            <span class="tag" data-val="Expert">Expert</span>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label">Work Mode</label>
+          <div class="tag-grid" id="mode-tags">
+            <span class="tag active" data-val="">All</span>
+            <span class="tag" data-val="Remote">Remote</span>
+            <span class="tag" data-val="Hybrid">Hybrid</span>
+            <span class="tag" data-val="On-site">On-site</span>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label">Platform Source</label>
+          <select class="filter-input filter-select" id="filter-platform" onchange="applyFilters()">
+            <option value="">All Platforms</option>
+            <option>Upwork</option>
+            <option>Fiverr</option>
+            <option>Toptal</option>
+            <option>LinkedIn</option>
+            <option>Direct</option>
+            <option>Freelancer.com</option>
+            <option>99designs</option>
+          </select>
+        </div>
+
+        <button class="btn-filter" onclick="applyFilters()">Apply Filters</button>
+        <button class="btn-reset" onclick="resetFilters()">Reset All</button>
+      </div>
+    </aside>
+
+    <!-- CENTER — CLIENT LIST -->
+    <main>
+      <!-- TABS -->
+      <div class="tab-bar">
+        <button class="tab-btn active" id="tab-all" onclick="openTab('all')">🌐 All Leads</button>
+        <button class="tab-btn" id="tab-saved" onclick="openTab('saved')">⭐ Saved</button>
+        <button class="tab-btn" id="tab-applied" onclick="openTab('applied')">📨 Applied</button>
+      </div>
+
+      <!-- SEARCH BAR -->
+      <div class="search-bar">
+        <div class="search-input-wrap">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input class="search-input" type="text" id="search-input" placeholder="Search clients, skills, company…" oninput="applyFilters()"/>
+        </div>
+        <select class="sort-select" id="sort-select" onchange="applyFilters()">
+          <option value="match">Sort: Best Match</option>
+          <option value="budget-high">Budget: High → Low</option>
+          <option value="budget-low">Budget: Low → High</option>
+          <option value="newest">Newest First</option>
+          <option value="rating">Top Rated</option>
+        </select>
+        <div class="results-meta">Showing <strong id="result-count">0</strong> results</div>
+      </div>
+
+      <!-- CLIENT CARDS -->
+      <div class="client-list" id="client-list"></div>
+
+      <!-- EMPTY STATE -->
+      <div class="empty-state" id="empty-state" style="display:none">
+        <div class="icon">🔍</div>
+        <p>No clients match your filters.<br>Try broadening your search.</p>
+      </div>
+
+      <!-- PAGINATION -->
+      <div class="pagination" id="pagination"></div>
+    </main>
+
+    <!-- RIGHT SIDEBAR -->
+    <aside class="sidebar-right">
+      <div class="panel">
+        <div class="panel-title">📈 Market Stats</div>
+        <div class="mini-stat"><span class="mini-stat-label">Avg Hourly (India)</span><span class="mini-stat-val" style="color:var(--emerald)">$18</span></div>
+        <div class="mini-stat"><span class="mini-stat-label">Top Earner Niche</span><span class="mini-stat-val" style="color:var(--gold)">AI/ML</span></div>
+        <div class="mini-stat"><span class="mini-stat-label">Fastest Growing</span><span class="mini-stat-val" style="color:var(--sky)">Web3</span></div>
+        <div class="mini-stat"><span class="mini-stat-label">Active Clients Now</span><span class="mini-stat-val">2,847</span></div>
+        <div class="mini-stat"><span class="mini-stat-label">New Today</span><span class="mini-stat-val" style="color:var(--emerald)">+34</span></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">🔥 Trending Skills</div>
+        <div class="trending-skill">
+          <span class="trend-name">React.js</span>
+          <div class="trend-bar-wrap"><div class="trend-bar" style="width:88%"></div></div>
+          <span class="trend-pct">88%</span>
+        </div>
+        <div class="trending-skill">
+          <span class="trend-name">ChatGPT API</span>
+          <div class="trend-bar-wrap"><div class="trend-bar" style="width:82%;background:var(--violet)"></div></div>
+          <span class="trend-pct">82%</span>
+        </div>
+        <div class="trending-skill">
+          <span class="trend-name">Shopify</span>
+          <div class="trend-bar-wrap"><div class="trend-bar" style="width:74%;background:var(--emerald)"></div></div>
+          <span class="trend-pct">74%</span>
+        </div>
+        <div class="trending-skill">
+          <span class="trend-name">Figma</span>
+          <div class="trend-bar-wrap"><div class="trend-bar" style="width:68%;background:var(--sky)"></div></div>
+          <span class="trend-pct">68%</span>
+        </div>
+        <div class="trending-skill">
+          <span class="trend-name">Python / ML</span>
+          <div class="trend-bar-wrap"><div class="trend-bar" style="width:61%;background:var(--rose)"></div></div>
+          <span class="trend-pct">61%</span>
+        </div>
+        <div class="trending-skill">
+          <span class="trend-name">Node.js</span>
+          <div class="trend-bar-wrap"><div class="trend-bar" style="width:57%"></div></div>
+          <span class="trend-pct">57%</span>
+        </div>
+      </div>
+
+      <div class="ad-slot ad-side">[ AdSense<br>300×250 ]</div>
+
+      <div class="panel">
+        <div class="panel-title">💡 Outreach Tips</div>
+        <div style="font-size:0.8rem;color:var(--muted);line-height:1.7;">
+          <p>✅ Personalize first 2 lines</p>
+          <p>✅ Show relevant portfolio</p>
+          <p>✅ Mention budget fit early</p>
+          <p>✅ Ask one clear question</p>
+          <p>✅ Keep under 150 words</p>
+          <p style="margin-top:8px;color:var(--gold)">⚡ Reply within 2 hrs = 3x hire rate</p>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- CONTACT MODAL -->
+<div class="modal-backdrop" id="contact-modal" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="modal-client-name">Client Name</div>
+        <div style="font-size:0.8rem;color:var(--muted)" id="modal-client-co"></div>
+      </div>
+      <button class="modal-close" onclick="closeContactModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <!-- TABS inside modal -->
+      <div class="tab-bar" style="margin-bottom:16px">
+        <button class="tab-btn active" id="mtab-detail" onclick="switchModalTab('detail')">📋 Details</button>
+        <button class="tab-btn" id="mtab-contact" onclick="switchModalTab('contact')">✉️ Contact</button>
+        <button class="tab-btn" id="mtab-pitch" onclick="switchModalTab('pitch')">🤖 AI Pitch</button>
+      </div>
+
+      <!-- Detail Tab -->
+      <div id="mtab-detail-content">
+        <div class="detail-section">
+          <div class="detail-label">Project Description</div>
+          <div class="detail-value" id="modal-desc" style="color:var(--muted);line-height:1.6;font-size:0.87rem"></div>
+        </div>
+        <div class="detail-section" style="display:flex;gap:24px;flex-wrap:wrap">
+          <div>
+            <div class="detail-label">Budget</div>
+            <div class="detail-value budget-val" id="modal-budget"></div>
+          </div>
+          <div>
+            <div class="detail-label">Type</div>
+            <div class="detail-value" id="modal-type"></div>
+          </div>
+          <div>
+            <div class="detail-label">Location</div>
+            <div class="detail-value" id="modal-location"></div>
+          </div>
+          <div>
+            <div class="detail-label">Platform</div>
+            <div class="detail-value" id="modal-platform"></div>
+          </div>
+        </div>
+        <div class="detail-section">
+          <div class="detail-label">Required Skills</div>
+          <div class="card-skills" id="modal-skills"></div>
+        </div>
+        <div class="detail-section">
+          <div class="detail-label">Match Score</div>
+          <div style="display:flex;align-items:center;gap:12px">
+            <div style="flex:1;height:8px;background:var(--border);border-radius:100px;overflow:hidden">
+              <div id="modal-score-bar" style="height:100%;background:var(--violet);border-radius:100px;transition:width 0.5s"></div>
+            </div>
+            <span id="modal-score-text" style="font-family:'DM Mono',monospace;font-size:0.9rem;font-weight:700;color:var(--violet)"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contact Tab -->
+      <div id="mtab-contact-content" style="display:none">
+        <div class="contact-form">
+          <input class="form-input" type="text" placeholder="Your Name" value="Mamta Dev">
+          <input class="form-input" type="email" placeholder="Your Email" value="hello@incomeaihub.com">
+          <input class="form-input" type="text" id="msg-subject" placeholder="Subject">
+          <textarea class="form-input" id="msg-body" placeholder="Write your proposal…"></textarea>
+          <div style="font-size:0.78rem;color:var(--muted)">
+            <span id="char-count">0</span>/300 chars · Keep it concise & specific
+          </div>
+          <button class="btn-send" onclick="sendMessage()">Send Proposal →</button>
+        </div>
+      </div>
+
+      <!-- AI Pitch Tab -->
+      <div id="mtab-pitch-content" style="display:none">
+        <div style="text-align:center;padding:16px 0 12px">
+          <div style="font-size:2rem;margin-bottom:8px">🤖</div>
+          <div style="font-size:0.88rem;color:var(--muted);margin-bottom:16px">AI will generate a personalized pitch based on this client's requirements.</div>
+          <button class="btn-send" onclick="generatePitch()" style="display:inline-block;padding:10px 24px">✨ Generate AI Pitch</button>
+        </div>
+        <div id="pitch-output" style="display:none;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px;margin-top:12px;font-size:0.85rem;line-height:1.7;color:var(--muted)"></div>
+        <div id="pitch-actions" style="display:none;display:none;gap:8px;margin-top:10px;flex-wrap:wrap">
+          <button class="btn-action btn-contact" onclick="copyPitch()">Copy Pitch</button>
+          <button class="btn-action btn-save" onclick="usePitch()">Use in Contact Form</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span class="toast-icon" id="toast-icon">✅</span>
+  <span id="toast-msg">Done!</span>
+</div>
+
+<script>
+// ── DATA ──
+const COLORS = ['#f5c842','#2ecc71','#8b5cf6','#38bdf8','#f43f5e','#fb923c','#a78bfa','#34d399'];
+
+const ALL_CLIENTS = [
+  { id:1, name:"Sarah Mitchell", company:"TechSaas Corp", category:"Web Development", location:"USA", budget:"$3,000 - $8,000", budgetMin:3000, budgetMax:8000, type:"Fixed", exp:"Expert", mode:"Remote", platform:"Upwork", match:94, rating:4.9, posted:"2h ago", badges:["hot","remote"], skills:["React.js","Node.js","AWS","MongoDB","Stripe API"], desc:"Need a full-stack developer to build a multi-tenant SaaS dashboard with subscription billing, user management, and analytics. Must have experience with React hooks and REST APIs." },
+  { id:2, name:"Rajesh Kumar", company:"BizFlow India", category:"GST & Accounting", location:"India", budget:"₹45,000 - ₹90,000", budgetMin:45000, budgetMax:90000, type:"Fixed", exp:"Mid", mode:"Hybrid", platform:"Direct", match:88, rating:4.7, posted:"5h ago", badges:["new"], skills:["GST Filing","Tally","Excel","GSTR-3B","Python"], desc:"Looking for a CA or developer who can automate our monthly GST reconciliation process. We have 3 businesses and need a unified reporting tool." },
+  { id:3, name:"Emma Clarke", company:"Shopiverse UK", category:"Shopify / eCommerce", location:"UK", budget:"$1,500 - $4,000", budgetMin:1500, budgetMax:4000, type:"Fixed", exp:"Mid", mode:"Remote", platform:"Fiverr", match:81, rating:4.8, posted:"1d ago", badges:["remote","new"], skills:["Shopify","Liquid","JavaScript","Klaviyo","Figma"], desc:"Require a Shopify expert to migrate our WooCommerce store, rebuild product pages with custom Liquid templates, and integrate email automation via Klaviyo." },
+  { id:4, name:"James Patterson", company:"PatMedia LLC", category:"Digital Marketing", location:"USA", budget:"$800/mo", budgetMin:800, budgetMax:1200, type:"Monthly", exp:"Mid", mode:"Remote", platform:"LinkedIn", match:76, rating:4.6, posted:"3d ago", badges:["remote"], skills:["Google Ads","Meta Ads","SEO","Analytics","Canva"], desc:"Ongoing digital marketing support needed for a real estate firm. Managing Google & Meta ad campaigns, monthly reporting, and landing page optimization." },
+  { id:5, name:"Priya Sharma", company:"EduTech Startup", category:"UI/UX Design", location:"India", budget:"₹60,000 - ₹1,20,000", budgetMin:60000, budgetMax:120000, type:"Fixed", exp:"Expert", mode:"Remote", platform:"Toptal", match:90, rating:5.0, posted:"6h ago", badges:["premium","hot","remote"], skills:["Figma","Prototyping","Design System","User Research","Framer"], desc:"Designing a complete mobile-first EdTech platform for K-12 students. We need a UI/UX designer who can create a design system and prototype 40+ screens." },
+  { id:6, name:"Chen Wei", company:"DataMind AI", category:"Data Science / AI", location:"Singapore", budget:"$5,000 - $12,000", budgetMin:5000, budgetMax:12000, type:"Fixed", exp:"Expert", mode:"Remote", platform:"Upwork", match:85, rating:4.9, posted:"12h ago", badges:["premium","hot","remote"], skills:["Python","TensorFlow","LLMs","OpenAI API","FastAPI"], desc:"Building a document intelligence pipeline using LLMs. Need an ML engineer to fine-tune models, build a RAG system, and deploy via FastAPI on AWS." },
+  { id:7, name:"Anil Verma", company:"Verma & Associates", category:"GST & Accounting", location:"India", budget:"₹25,000 - ₹50,000", budgetMin:25000, budgetMax:50000, type:"Fixed", exp:"Entry", mode:"On-site", platform:"Direct", match:72, rating:4.5, posted:"2d ago", badges:["new"], skills:["Tally ERP","Excel","GST","TDS","Bookkeeping"], desc:"CA firm in Raipur looking for a skilled accountant/tool developer to automate client billing, TDS computation, and GST return summary generation." },
+  { id:8, name:"Maria Santos", company:"CreativoCo", category:"Video Editing", location:"Canada", budget:"$400 - $900", budgetMin:400, budgetMax:900, type:"Fixed", exp:"Mid", mode:"Remote", platform:"Freelancer.com", match:65, rating:4.4, posted:"4d ago", badges:["remote"], skills:["Premiere Pro","After Effects","Motion Graphics","Color Grading","YouTube"], desc:"Need a video editor for a YouTube channel about tech reviews. 4 videos per month, 8-12 mins each. Motion graphics intros required, brand kit provided." },
+  { id:9, name:"Oliver Braun", company:"SoftHaus GmbH", category:"Mobile App", location:"Europe", budget:"$8,000 - $20,000", budgetMin:8000, budgetMax:20000, type:"Fixed", exp:"Expert", mode:"Remote", platform:"Toptal", match:78, rating:4.8, posted:"1d ago", badges:["premium","remote"], skills:["Flutter","Dart","Firebase","iOS","Android"], desc:"Building a cross-platform fitness tracking app with real-time health metrics, social features, and AI workout recommendations. Flutter/Dart expertise required." },
+  { id:10, name:"Lisa Park", company:"ContentHive", category:"Content Writing", location:"USA", budget:"$0.08/word", budgetMin:500, budgetMax:2000, type:"Hourly", exp:"Entry", mode:"Remote", platform:"Fiverr", match:58, rating:4.3, posted:"5d ago", badges:["remote"], skills:["SEO Writing","Blog Posts","Copywriting","Grammarly","WordPress"], desc:"Ongoing need for SEO-optimized blog content in SaaS, fintech, and health niches. We publish 15 articles/month. Native or near-native English required." },
+  { id:11, name:"Suresh Naik", company:"MSMEBoost", category:"Web Development", location:"India", budget:"₹80,000 - ₹1,50,000", budgetMin:80000, budgetMax:150000, type:"Fixed", exp:"Expert", mode:"Hybrid", platform:"Direct", match:89, rating:4.7, posted:"8h ago", badges:["new","hot"], skills:["React.js","Next.js","Supabase","Tailwind","Razorpay"], desc:"Building an MSME finance management SaaS with GST invoice generation, expense tracking, and business loan eligibility checker for Indian SMBs." },
+  { id:12, name:"Ahmed Al-Hassan", company:"FintechArab", category:"Mobile App", location:"UAE", budget:"$6,000 - $15,000", budgetMin:6000, budgetMax:15000, type:"Fixed", exp:"Expert", mode:"Remote", platform:"LinkedIn", match:71, rating:4.6, posted:"3d ago", badges:["premium","remote"], skills:["React Native","Node.js","PostgreSQL","Payment Gateway","KYC API"], desc:"Fintech startup in Dubai needs a React Native developer to build a digital wallet app with biometric auth, real-time transfers, and multi-currency support." },
+];
+
+// ── STATE ──
+let savedIds = new Set(JSON.parse(localStorage.getItem('saved') || '[]'));
+let appliedIds = new Set(JSON.parse(localStorage.getItem('applied') || '[]'));
+let currentTab = 'all';
+let filtered = [...ALL_CLIENTS];
+let currentPage = 1;
+const PER_PAGE = 6;
+let activeModal = null;
+
+// ── INIT ──
+document.getElementById('total-count').textContent = ALL_CLIENTS.length;
+updateSavedCount();
+renderClients();
+setupTagGroups();
+
+function setupTagGroups() {
+  ['type-tags','exp-tags','mode-tags'].forEach(id => {
+    document.getElementById(id).querySelectorAll('.tag').forEach(tag => {
+      tag.addEventListener('click', () => {
+        document.getElementById(id).querySelectorAll('.tag').forEach(t => t.classList.remove('active'));
+        tag.classList.add('active');
+        applyFilters();
+      });
+    });
+  });
+}
+
+function getTagVal(groupId) {
+  const active = document.getElementById(groupId).querySelector('.tag.active');
+  return active ? active.dataset.val : '';
+}
+
+function applyFilters() {
+  const q = document.getElementById('search-input').value.toLowerCase();
+  const cat = document.getElementById('filter-category').value;
+  const loc = document.getElementById('filter-location').value;
+  const min = parseFloat(document.getElementById('filter-min').value) || 0;
+  const max = parseFloat(document.getElementById('filter-max').value) || Infinity;
+  const type = getTagVal('type-tags');
+  const exp = getTagVal('exp-tags');
+  const mode = getTagVal('mode-tags');
+  const platform = document.getElementById('filter-platform').value;
+  const sort = document.getElementById('sort-select').value;
+
+  let data = ALL_CLIENTS;
+  if(currentTab === 'saved') data = ALL_CLIENTS.filter(c => savedIds.has(c.id));
+  if(currentTab === 'applied') data = ALL_CLIENTS.filter(c => appliedIds.has(c.id));
+
+  filtered = data.filter(c => {
+    if(q && !`${c.name} ${c.company} ${c.skills.join(' ')} ${c.desc} ${c.category}`.toLowerCase().includes(q)) return false;
+    if(cat && c.category !== cat) return false;
+    if(loc && c.location !== loc) return false;
+    if(min && c.budgetMin < min) return false;
+    if(max < Infinity && c.budgetMax > max) return false;
+    if(type && c.type !== type) return false;
+    if(exp && c.exp !== exp) return false;
+    if(mode && c.mode !== mode) return false;
+    if(platform && c.platform !== platform) return false;
+    return true;
+  });
+
+  if(sort === 'match') filtered.sort((a,b) => b.match - a.match);
+  else if(sort === 'budget-high') filtered.sort((a,b) => b.budgetMax - a.budgetMax);
+  else if(sort === 'budget-low') filtered.sort((a,b) => a.budgetMin - b.budgetMin);
+  else if(sort === 'rating') filtered.sort((a,b) => b.rating - a.rating);
+  else if(sort === 'newest') filtered.sort((a,b) => a.id - b.id);
+
+  currentPage = 1;
+  renderClients();
+}
+
+function renderClients() {
+  const list = document.getElementById('client-list');
+  const empty = document.getElementById('empty-state');
+  const countEl = document.getElementById('result-count');
+
+  countEl.textContent = filtered.length;
+  if(!filtered.length) {
+    list.innerHTML = ''; empty.style.display = 'block'; renderPagination(); return;
+  }
+  empty.style.display = 'none';
+
+  const start = (currentPage-1)*PER_PAGE;
+  const page = filtered.slice(start, start+PER_PAGE);
+
+  list.innerHTML = page.map((c,i) => {
+    const color = COLORS[c.id % COLORS.length];
+    const initials = c.name.split(' ').map(w=>w[0]).join('').slice(0,2);
+    const badgeHtml = c.badges.map(b => `<span class="badge badge-${b}">${b==='hot'?'🔥 Hot':b==='new'?'✨ New':b==='remote'?'🌐 Remote':'⭐ Premium'}</span>`).join('');
+    const skillsHtml = c.skills.slice(0,4).map(s=>`<span class="skill-tag">${s}</span>`).join('');
+    const isSaved = savedIds.has(c.id);
+    const isApplied = appliedIds.has(c.id);
+
+    return `
+    <div class="client-card${isSaved?' saved':''}" style="animation-delay:${i*0.05}s" onclick="openModal(${c.id})">
+      <span class="match-score"><span class="pct">${c.match}%</span> match</span>
+      <div class="card-header">
+        <div class="client-avatar" style="background:${color}18;color:${color}">${initials}</div>
+        <div class="card-title-wrap">
+          <div class="client-name">${c.name}</div>
+          <div class="client-company">${c.company} · ${c.platform} · ${c.posted}</div>
+        </div>
+        <div class="card-badges">${badgeHtml}</div>
+      </div>
+      <div class="card-desc">${c.desc.slice(0,160)}…</div>
+      <div class="card-skills">${skillsHtml}${c.skills.length>4?`<span class="skill-tag">+${c.skills.length-4}</span>`:''}</div>
+      <div class="card-footer">
+        <div class="card-meta">
+          <div class="meta-item">💰 <span class="val budget-val">${c.budget}</span></div>
+          <div class="meta-item">📋 <span class="val">${c.type}</span></div>
+          <div class="meta-item">🌍 <span class="val">${c.location}</span></div>
+          <div class="meta-item">⭐ <span class="val">${c.rating}</span></div>
+          <div class="meta-item">🧑‍💻 <span class="val">${c.exp}</span></div>
+        </div>
+        <div class="card-actions" onclick="event.stopPropagation()">
+          ${isApplied
+            ? `<button class="btn-action btn-save" style="color:var(--sky);border-color:var(--sky)" disabled>📨 Applied</button>`
+            : `<button class="btn-action btn-contact" onclick="quickContact(${c.id})">Contact →</button>`}
+          <button class="btn-action btn-save${isSaved?' saved-btn':''}" onclick="toggleSave(${c.id},this)">
+            ${isSaved?'⭐ Saved':'☆ Save'}
+          </button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  renderPagination();
+}
+
+function renderPagination() {
+  const total = Math.ceil(filtered.length / PER_PAGE);
+  const pag = document.getElementById('pagination');
+  if(total <= 1) { pag.innerHTML = ''; return; }
+  let html = '';
+  for(let i=1;i<=total;i++) {
+    html += `<div class="page-btn${i===currentPage?' active':''}" onclick="goPage(${i})">${i}</div>`;
+  }
+  pag.innerHTML = html;
+}
+
+function goPage(p) { currentPage=p; renderClients(); window.scrollTo({top:400,behavior:'smooth'}); }
+
+// ── TABS ──
+function openTab(tab) {
+  currentTab = tab;
+  ['all','saved','applied'].forEach(t => {
+    document.getElementById(`tab-${t}`).classList.toggle('active', t===tab);
+  });
+  document.getElementById('saved-count').textContent = savedIds.size;
+  applyFilters();
+}
+
+// ── SAVE ──
+function toggleSave(id, btn) {
+  if(savedIds.has(id)) {
+    savedIds.delete(id); btn.textContent='☆ Save'; btn.classList.remove('saved-btn');
+    btn.closest('.client-card').classList.remove('saved');
+    showToast('Removed from saved','⭐');
+  } else {
+    savedIds.add(id); btn.textContent='⭐ Saved'; btn.classList.add('saved-btn');
+    btn.closest('.client-card').classList.add('saved');
+    showToast('Client saved!','⭐');
+  }
+  localStorage.setItem('saved', JSON.stringify([...savedIds]));
+  updateSavedCount();
+}
+
+function updateSavedCount() {
+  document.getElementById('saved-count').textContent = savedIds.size;
+}
+
+function quickContact(id) {
+  openModal(id);
+  setTimeout(() => switchModalTab('contact'), 50);
+}
+
+// ── MODAL ──
+function openModal(id) {
+  activeModal = ALL_CLIENTS.find(c => c.id===id);
+  if(!activeModal) return;
+  const c = activeModal;
+  document.getElementById('modal-client-name').textContent = c.name;
+  document.getElementById('modal-client-co').textContent = `${c.company} · ${c.location}`;
+  document.getElementById('modal-desc').textContent = c.desc;
+  document.getElementById('modal-budget').textContent = c.budget;
+  document.getElementById('modal-type').textContent = c.type;
+  document.getElementById('modal-location').textContent = `${c.location} · ${c.mode}`;
+  document.getElementById('modal-platform').textContent = c.platform;
+  document.getElementById('modal-skills').innerHTML = c.skills.map(s=>`<span class="skill-tag">${s}</span>`).join('');
+  document.getElementById('modal-score-bar').style.width = c.match+'%';
+  document.getElementById('modal-score-text').textContent = c.match+'%';
+  document.getElementById('msg-subject').value = `Proposal for ${c.category} Project — Mamta Dev`;
+  document.getElementById('pitch-output').style.display='none';
+  document.getElementById('pitch-actions').style.display='none';
+  switchModalTab('detail');
+  document.getElementById('contact-modal').classList.add('open');
+}
+
+function closeContactModal() { document.getElementById('contact-modal').classList.remove('open'); }
+function closeModal(e) { if(e.target===document.getElementById('contact-modal')) closeContactModal(); }
+
+function switchModalTab(tab) {
+  ['detail','contact','pitch'].forEach(t => {
+    document.getElementById(`mtab-${t}`).classList.toggle('active', t===tab);
+    document.getElementById(`mtab-${t}-content`).style.display = t===tab ? 'block' : 'none';
+  });
+}
+
+// ── MESSAGE CHAR COUNT ──
+document.getElementById('msg-body').addEventListener('input', function() {
+  document.getElementById('char-count').textContent = this.value.length;
+});
+
+function sendMessage() {
+  const body = document.getElementById('msg-body').value;
+  if(!body.trim()) { showToast('Write your proposal first!','⚠️'); return; }
+  if(activeModal) appliedIds.add(activeModal.id);
+  localStorage.setItem('applied', JSON.stringify([...appliedIds]));
+  closeContactModal();
+  showToast('Proposal sent successfully!','📨');
+  renderClients();
+}
+
+// ── AI PITCH ──
+async function generatePitch() {
+  if(!activeModal) return;
+  const c = activeModal;
+  const pitchEl = document.getElementById('pitch-output');
+  const actEl = document.getElementById('pitch-actions');
+  pitchEl.style.display='block';
+  pitchEl.innerHTML='<span style="color:var(--gold)">✨ Generating personalized pitch…</span>';
+  actEl.style.display='none';
+
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-6', max_tokens:400,
+        messages:[{role:'user', content:`Write a short, professional freelance proposal (120-150 words) for this client:
+Client: ${c.name} at ${c.company} (${c.location})
+Project: ${c.category}
+Description: ${c.desc}
+Budget: ${c.budget}
+Skills needed: ${c.skills.join(', ')}
+
+Write from Mamta Dev's perspective (Indian freelancer, IncomeAIHub brand). Be specific, confident, and mention 1-2 relevant skills. End with a clear CTA. No subject line needed.`}]
+      })
+    });
+    const data = await resp.json();
+    const text = data.content?.[0]?.text || 'Could not generate pitch. Try again.';
+    pitchEl.textContent = text;
+    actEl.style.display='flex';
+  } catch(e) {
+    pitchEl.textContent = `Hi ${c.name},\n\nI came across your ${c.category} project and I'm confident I can deliver exactly what you need. With hands-on experience in ${c.skills.slice(0,3).join(', ')}, I've built similar solutions for Indian and international clients.\n\nYour budget of ${c.budget} works for me, and I can start immediately. I'd love to share a quick portfolio of relevant work.\n\nCan we schedule a 15-minute call this week?\n\nBest,\nMamta Dev | IncomeAIHub`;
+    actEl.style.display='flex';
+  }
+}
+
+function copyPitch() {
+  const text = document.getElementById('pitch-output').textContent;
+  navigator.clipboard.writeText(text).then(() => showToast('Pitch copied!','📋'));
+}
+
+function usePitch() {
+  const text = document.getElementById('pitch-output').textContent;
+  switchModalTab('contact');
+  document.getElementById('msg-body').value = text;
+  document.getElementById('char-count').textContent = text.length;
+  showToast('Pitch loaded in contact form!','✅');
+}
+
+// ── RESET ──
+function resetFilters() {
+  document.getElementById('filter-category').value='';
+  document.getElementById('filter-location').value='';
+  document.getElementById('filter-min').value='';
+  document.getElementById('filter-max').value='';
+  document.getElementById('filter-platform').value='';
+  document.getElementById('search-input').value='';
+  document.getElementById('sort-select').value='match';
+  ['type-tags','exp-tags','mode-tags'].forEach(id => {
+    document.getElementById(id).querySelectorAll('.tag').forEach((t,i)=>{ t.classList.toggle('active',i===0); });
+  });
+  applyFilters();
+  showToast('Filters reset','🔄');
+}
+
+// ── TOAST ──
+function showToast(msg, icon='✅') {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  document.getElementById('toast-icon').textContent = icon;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+function showProfileTip() { showToast('Profile editing coming soon!','⚙️'); }
+
+// keyboard close
+document.addEventListener('keydown', e => { if(e.key==='Escape') closeContactModal(); });
+</script>
+</body>
+</html>
